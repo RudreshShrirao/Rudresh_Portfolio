@@ -6,7 +6,8 @@
 type Bucket = { count: number; resetAt: number };
 
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_REQUESTS = 8;
+/** Stricter cap to reduce spam; Turnstile blocks most bots. */
+const MAX_REQUESTS = 3;
 const store = new Map<string, Bucket>();
 
 function prune() {

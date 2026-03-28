@@ -1,36 +1,53 @@
 "use client";
 
 import { useState } from "react";
+import { Turnstile } from "@marsidev/react-turnstile";
+
+const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("sending");
     setError(null);
+    if (turnstileSiteKey && !turnstileToken) {
+      setError("Complete the verification below, then send.");
+      setStatus("err");
+      return;
+    }
     const form = e.currentTarget;
     const fd = new FormData(form);
-    const body = {
+    const body: Record<string, string> = {
       name: String(fd.get("name") || "").trim(),
       email: String(fd.get("email") || "").trim(),
       message: String(fd.get("message") || "").trim(),
       website: String(fd.get("website") || "").trim(),
     };
+    if (turnstileToken) body.turnstile = turnstileToken;
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        hint?: string;
+      };
       if (!res.ok) {
-        setError(typeof data.error === "string" ? data.error : "Something went wrong.");
+        const msg =
+          typeof data.error === "string" ? data.error : "Something went wrong.";
+        const hint = typeof data.hint === "string" ? ` ${data.hint}` : "";
+        setError(msg + hint);
         setStatus("err");
         return;
       }
       setStatus("ok");
+      setTurnstileToken(null);
       form.reset();
     } catch {
       setError("Network error. Try again or email directly.");
@@ -82,6 +99,16 @@ export function ContactForm() {
           placeholder="Share your thoughts…"
         />
       </label>
+      {turnstileSiteKey ? (
+        <div className="flex min-h-[65px] items-center justify-start">
+          <Turnstile
+            siteKey={turnstileSiteKey}
+            onSuccess={(t) => setTurnstileToken(t)}
+            onExpire={() => setTurnstileToken(null)}
+            options={{ theme: "dark" }}
+          />
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-4 pt-2">
         <button
           type="submit"

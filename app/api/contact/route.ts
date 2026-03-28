@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { escapeHtml, sanitizeFields } from "@/lib/contact-validate";
 import { getClientIp, rateLimitHit } from "@/lib/rate-limit-memory";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
@@ -26,6 +27,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many messages. Try again later." }, { status: 429 });
   }
 
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (turnstileSecret) {
+    const token = typeof body.turnstile === "string" ? body.turnstile.trim() : "";
+    if (!token) {
+      return NextResponse.json(
+        { error: "Complete the verification (checkbox) before sending." },
+        { status: 400 },
+      );
+    }
+    const ok = await verifyTurnstileToken(token, ip, turnstileSecret);
+    if (!ok) {
+      return NextResponse.json(
+        { error: "Verification failed. Refresh the page and try again." },
+        { status: 403 },
+      );
+    }
+  }
+
   const parsed = sanitizeFields({
     name: body.name,
     email: body.email,
@@ -37,20 +56,35 @@ export async function POST(request: Request) {
 
   const { name, email, message } = parsed;
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const to = process.env.CONTACT_TO_EMAIL?.trim();
   const from =
-    process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
+    process.env.CONTACT_FROM_EMAIL?.trim() || "Portfolio <onboarding@resend.dev>";
 
   if (!apiKey || !to) {
-    console.error("[contact] Missing RESEND_API_KEY or CONTACT_TO_EMAIL — add them to .env.local and restart `npm run dev`.");
+    console.error("[contact] Missing env:", {
+      hasApiKey: Boolean(apiKey),
+      hasContactTo: Boolean(to),
+    });
+    const hint =
+      "Vercel: Project → Settings → Environment Variables → add for Production → Redeploy.";
+    if (!apiKey && !to) {
+      return NextResponse.json(
+        {
+          error: "Missing RESEND_API_KEY and CONTACT_TO_EMAIL on the server.",
+          hint,
+        },
+        { status: 503 },
+      );
+    }
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Missing RESEND_API_KEY on the server.", hint },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
-      {
-        error:
-          process.env.NODE_ENV === "development"
-            ? "Contact form isn’t configured yet. Add RESEND_API_KEY and CONTACT_TO_EMAIL to .env.local (see .env.example), then restart the dev server."
-            : "Message could not be sent. Please email directly for now.",
-      },
+      { error: "Missing CONTACT_TO_EMAIL on the server.", hint },
       { status: 503 },
     );
   }
@@ -82,12 +116,19 @@ export async function POST(request: Request) {
       }),
     });
 
-    const data = (await res.json().catch(() => ({}))) as { message?: string };
+    const data = (await res.json().catch(() => ({}))) as {
+      message?: string;
+      name?: string;
+    };
 
     if (!res.ok) {
+      const resendHint =
+        typeof data.message === "string"
+          ? data.message
+          : `Resend returned ${res.status}. Check API key and sender domain in Resend.`;
       console.error("[contact] Resend error:", res.status, data, "ip:", ip);
       return NextResponse.json(
-        { error: "Could not deliver message. Try again or email directly." },
+        { error: "Could not deliver message.", hint: resendHint },
         { status: 502 },
       );
     }
