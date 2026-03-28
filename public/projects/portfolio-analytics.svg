@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="45%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.05"/>
+    </linearGradient>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg1)"/>
+  <ellipse cx="900" cy="120" rx="280" ry="180" fill="#22d3ee" opacity="0.08" filter="url(#blur)"/>
+  <ellipse cx="200" cy="520" rx="320" ry="200" fill="#a78bfa" opacity="0.1" filter="url(#blur)"/>
+  <rect x="80" y="100" width="1040" height="430" rx="18" fill="#020617" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <rect x="110" y="130" width="320" height="28" rx="6" fill="rgba(255,255,255,0.06)"/>
+  <rect x="110" y="175" width="200" height="18" rx="4" fill="rgba(255,255,255,0.04)"/>
+  <rect x="460" y="130" width="620" height="360" rx="12" fill="#0b1220" stroke="rgba(255,255,255,0.06)"/>
+  <path d="M500 420 L560 320 L620 360 L700 240 L780 300 L840 200 L920 260 L980 180" stroke="url(#glow)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M500 420 L560 320 L620 360 L700 240 L780 300 L840 200 L920 260 L980 180" stroke="#22d3ee" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <rect x="500" y="440" width="56" height="160" rx="6" fill="rgba(34,211,238,0.25)"/>
+  <rect x="580" y="380" width="56" height="220" rx="6" fill="rgba(167,139,250,0.35)"/>
+  <rect x="660" y="320" width="56" height="280" rx="6" fill="rgba(34,211,238,0.3)"/>
+  <rect x="740" y="420" width="56" height="180" rx="6" fill="rgba(244,114,182,0.25)"/>
+  <rect x="820" y="360" width="56" height="240" rx="6" fill="rgba(167,139,250,0.28)"/>
+  <rect x="900" y="400" width="56" height="200" rx="6" fill="rgba(34,211,238,0.22)"/>
+  <circle cx="980" cy="180" r="8" fill="#22d3ee" opacity="0.9"/>
+  <text x="110" y="270" fill="rgba(255,255,255,0.45)" font-family="system-ui,Segoe UI,sans-serif" font-size="14">Portfolio · Analytics</text>
+  <text x="110" y="310" fill="rgba(255,255,255,0.75)" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="600">Real-time metrics</text>
+</svg>

@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* One vertical scrollbar on the viewport — do not set overflow-x on html (forces overflow-y:auto on the same element and often pairs with body → double bars). */
+}
+
+body {
+  @apply bg-[#050508] text-ink-100 antialiased;
+}
+
+/* Dev-only: hide Next.js floating issue/dev pill (class names from next-devtools). Production bundles omit this. */
+[class*="dev-tools-indicator"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Deep-space wash — under cinematic layers */
+.hero-aurora {
+  background:
+    radial-gradient(ellipse 110% 100% at 50% -25%, rgba(139, 92, 246, 0.45), transparent 58%),
+    radial-gradient(ellipse 90% 75% at 100% 35%, rgba(236, 72, 153, 0.18), transparent 52%),
+    radial-gradient(ellipse 85% 70% at 0% 80%, rgba(45, 212, 191, 0.16), transparent 55%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, rgba(59, 130, 246, 0.08), transparent 50%);
+  animation: hero-aurora-shift 26s ease-in-out infinite alternate;
+}
+
+@keyframes hero-aurora-shift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: hue-rotate(0deg) saturate(1);
+  }
+  100% {
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+    filter: hue-rotate(18deg) saturate(1.15);
+  }
+}
+
+@keyframes hero-cinematic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-cinematic-nebula-a {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 25%, rgba(99, 102, 241, 0.35), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, rgba(34, 211, 238, 0.2), transparent 50%);
+  animation: hero-nebula-drift-a 32s ease-in-out infinite alternate;
+}
+
+.hero-cinematic-nebula-b {
+  background:
+    radial-gradient(ellipse 55% 45% at 70% 75%, rgba(167, 139, 250, 0.25), transparent 55%),
+    radial-gradient(ellipse 45% 35% at 25% 70%, rgba(6, 182, 212, 0.15), transparent 50%);
+  animation: hero-nebula-drift-b 38s ease-in-out infinite alternate;
+}
+
+@keyframes hero-nebula-drift-a {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(4%, -3%) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-nebula-drift-b {
+  0% {
+    transform: translate(0, 0) scale(1.05);
+  }
+  100% {
+    transform: translate(-5%, 4%) scale(1);
+  }
+}
+
+::selection {
+  @apply bg-brand-purple/40 text-white;
+}
+
+/* Starfield — lightweight CSS noise + dots */
+.stars {
+  background-image: radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 40px 70px, rgba(255, 255, 255, 0.2), transparent),
+    radial-gradient(1px 1px at 90px 40px, rgba(255, 255, 255, 0.25), transparent),
+    radial-gradient(1.5px 1.5px at 130px 80px, rgba(167, 139, 250, 0.4), transparent),
+    radial-gradient(1px 1px at 160px 120px, rgba(255, 255, 255, 0.15), transparent);
+  background-size: 200px 200px;
+  animation: stars-drift 120s linear infinite;
+}
+
+@keyframes stars-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 200px 200px;
+  }
+}
+
+.glass-panel {
+  @apply rounded-3xl border border-white/[0.08] bg-white/[0.03] shadow-2xl shadow-black/40 backdrop-blur-xl;
+}
+
+.text-gradient {
+  @apply bg-gradient-to-r from-white via-violet-200 to-brand-teal bg-clip-text text-transparent;
+}
+
+/* Film grain — subtle motion without heavy assets */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  animation: noise-flicker 8s steps(2) infinite;
+}
+
+@keyframes noise-flicker {
+  0% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0.32;
+  }
+}
+
+/* Slow vertical sweep — “radar / terminal” feel */
+.hero-tech-sweep {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(34, 211, 238, 0.07) 48%,
+    rgba(167, 139, 250, 0.05) 52%,
+    transparent 100%
+  );
+  background-size: 100% 220%;
+  animation: hero-tech-sweep 7s ease-in-out infinite;
+}
+
+@keyframes hero-tech-sweep {
+  0% {
+    background-position: 0 -80%;
+  }
+  100% {
+    background-position: 0 180%;
+  }
+}
+
+.card-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-shine::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  transform: rotate(12deg) translateX(-120%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.card-shine:hover::after {
+  transform: rotate(12deg) translateX(120%);
+}

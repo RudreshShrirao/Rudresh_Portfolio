@@ -1,0 +1,10 @@
+Assets used on this site (free / permissive):
+
+1) Project cover photos — Unsplash License (https://unsplash.com/license)
+   - portfolio-cover.jpg — dashboard / analytics (Unsplash)
+   - water-cover.jpg — engineering / lab (Unsplash)
+
+2) Hero background — built with CSS animations + canvas (no stock video required).
+   Optional: add public/videos/hero-custom.mp4 and wire a <video> in components/HeroFilm.tsx if you want.
+
+You may swap project images in /public/projects for your own photos.
